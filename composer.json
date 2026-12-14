@@ -1,0 +1,48 @@
+{
+    "name": "se7enxweb/exp_share",
+    "description": "Exponential Share: one quiet Share button that opens a grid of sharing actions (copy link, citation, Markdown, native share, email, X, Mastodon, Bluesky, LinkedIn, Facebook, Reddit, Hacker News, Telegram, WhatsApp, QR code, print, GitHub Gist, anonymous pastebins), loaded on demand so page speed is untouched.",
+    "type": "exponential-extension",
+    "version": "1.0.0",
+    "keywords": [
+        "Exponential",
+        "extension",
+        "share",
+        "social sharing",
+        "share button",
+        "qr code",
+        "pastebin",
+        "mastodon",
+        "bluesky",
+        "accessibility",
+        "performance"
+    ],
+    "homepage": "https://github.com/se7enxweb/exp_share",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "7x",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/se7enxweb/exp_share/issues",
+        "source": "https://github.com/se7enxweb/exp_share",
+        "docs": "https://github.com/se7enxweb/exp_share/tree/main/doc",
+        "security": "https://github.com/se7enxweb/exp_share/blob/main/SECURITY.md"
+    },
+    "require": {
+        "php": ">=7.4",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
+    },
+    "suggest": {
+        "se7enxweb/exp_request_shield": "Counts the pastebin endpoint against a request-shield budget (rules/exp-share.rules)"
+    },
+    "extra": {
+        "exponential": { "status": "supported" },
+        "exponential-extension-name": "exp_share",
+        "ezpublish-legacy-extension-name": "exp_share"
+    }
+}

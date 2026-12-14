@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  # The shared CI of every Exponential extension: php -l on PHP 7.4 and 8.0-8.5, the tests below on each,
+  # xmllint extension.xml, version parity of ezinfo.php, extension.xml and composer.json.
+  extension:
+    uses: se7enxweb/.github/.github/workflows/extension-ci.yml@main
+    with:
+      test-command: 'php tests/run.php'
+
+  # The next PHP, ahead of its release: lint and tests on the newest development build. Informational only.
+  next-php:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: curl, dom, json, mbstring
+          ini-values: error_reporting=-1, display_errors=1
+      - name: Lint
+        run: find . -name '*.php' -not -name '*.ini.append.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Tests
+        run: php tests/run.php
+
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax of the scripts
+        run: |
+          node --check design/standard/javascript/exp_share_loader.js
+          for f in exp_share exp_share_icons exp_share_qr; do cp design/standard/javascript/$f.js /tmp/$f.mjs; node --check /tmp/$f.mjs; done
+      - name: QR code round trip (jsQR decodes what the encoder draws)
+        run: |
+          cp design/standard/javascript/exp_share_qr.js tests/js/qr.mjs && cd tests/js && npm install --no-save --silent jsqr@1 && node qr-roundtrip.mjs

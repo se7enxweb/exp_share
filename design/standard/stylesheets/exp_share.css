@@ -1,0 +1,236 @@
+/* exp_share pop-up (loaded on demand with the pop-up, never with the page).
+   Theming: set any --exp-share-* custom property on :root (or html[data-theme="dark"] ...) in your own design;
+   each has a default that follows the page's color-scheme (light-dark()). Full list: doc/THEMING.md.
+   Logical properties throughout, so right-to-left pages mirror by themselves. */
+
+.exp-share-dialog,
+.exp-share-toast {
+    --_bg: var(--exp-share-bg, light-dark(#ffffff, #1f2227));
+    --_fg: var(--exp-share-fg, light-dark(#1f1f1f, #e4e6e9));
+    --_muted: var(--exp-share-muted, light-dark(#5e5e5e, #a9aeb5));
+    --_line: var(--exp-share-border, light-dark(#dcdcdc, #3a4048));
+    --_tile: var(--exp-share-tile-bg, light-dark(#f6f6f7, #262a30));
+    --_tile-hover: var(--exp-share-tile-hover-bg, light-dark(#ececef, #2f343b));
+    --_accent: var(--exp-share-accent, light-dark(#0066cc, #6cb4ff));
+    --_on-accent: var(--exp-share-on-accent, light-dark(#ffffff, #16181c));
+    --_danger: var(--exp-share-danger, light-dark(#a1281f, #f08a80));
+    --_ok: var(--exp-share-success, light-dark(#13723a, #6fd08f));
+    --_focus: var(--exp-share-focus, var(--_accent));
+    --_radius: var(--exp-share-radius, 14px);
+    --_radius-sm: var(--exp-share-radius-sm, 10px);
+    --_shadow: var(--exp-share-shadow, 0 10px 40px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .12));
+    --_font: var(--exp-share-font, inherit);
+    --_speed: var(--exp-share-speed, .14s);
+}
+
+/* brand colours: icons are monochrome until hovered or focused */
+.exp-share-a-x { --_brand: light-dark(#000000, #ffffff); }
+.exp-share-a-mastodon { --_brand: light-dark(#6364ff, #8c8dff); }
+.exp-share-a-bluesky { --_brand: light-dark(#0a7aff, #4ea2ff); }
+.exp-share-a-linkedin { --_brand: light-dark(#0a66c2, #4d9be8); }
+.exp-share-a-facebook { --_brand: light-dark(#0866ff, #4d90ff); }
+.exp-share-a-reddit { --_brand: light-dark(#e03d00, #ff6a33); }
+.exp-share-a-hackernews { --_brand: light-dark(#e65c00, #ff8533); }
+.exp-share-a-telegram { --_brand: light-dark(#1d8fc7, #4cb8ee); }
+.exp-share-a-whatsapp { --_brand: light-dark(#128c4a, #3ddc84); }
+.exp-share-a-gist { --_brand: light-dark(#181717, #f0f6fc); }
+.exp-share-a-copy_slack { --_brand: light-dark(#4a154b, #ecb22e); }
+
+.exp-share-dialog {
+    color-scheme: inherit;
+    box-sizing: border-box;
+    inline-size: min(30rem, calc(100vw - 2rem));
+    max-block-size: min(40rem, calc(100dvh - 2rem));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--_line);
+    border-radius: var(--_radius);
+    background: var(--_bg);
+    color: var(--_fg);
+    font-family: var(--_font);
+    font-size: .9375rem;
+    line-height: 1.4;
+    box-shadow: var(--_shadow);
+    overflow: hidden;
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--_speed) ease-out, transform var(--_speed) ease-out, overlay var(--_speed) allow-discrete, display var(--_speed) allow-discrete;
+}
+.exp-share-dialog::backdrop {
+    background: var(--exp-share-backdrop, rgba(0, 0, 0, .4));
+    opacity: 1;
+    transition: opacity var(--_speed) ease-out;
+}
+@starting-style {
+    .exp-share-dialog[open] { opacity: 0; transform: translateY(6px) scale(.985); }
+    .exp-share-dialog[open]::backdrop { opacity: 0; }
+}
+.exp-share-dialog.is-closing { opacity: 0; transform: translateY(4px) scale(.99); }
+.exp-share-dialog.is-closing::backdrop { opacity: 0; }
+
+/* defences against site-wide element rules (svg strokes, heading borders, input paddings): the pop-up is appended
+   to <body>, so a design's global rules reach it; everything below is scoped to the dialog */
+.exp-share-dialog svg, .exp-share-toast svg { stroke: none; }
+.exp-share-dialog .exp-share-title { margin: 0; padding: 0; border: 0; letter-spacing: normal; font-family: inherit; }
+.exp-share-dialog ul, .exp-share-dialog li { margin: 0; padding: 0; list-style: none; }
+.exp-share-dialog p { margin: 0; }
+
+.exp-share-inner { display: flex; flex-direction: column; max-block-size: inherit; }
+.exp-share-dialog *, .exp-share-dialog *::before, .exp-share-dialog *::after { box-sizing: border-box; }
+
+.exp-share-head {
+    display: flex; align-items: center; gap: .5rem;
+    padding-block: .75rem .5rem; padding-inline: 1rem .5rem;
+}
+.exp-share-title { flex: 1; margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--_fg); }
+.exp-share-iconbtn {
+    display: inline-grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem;
+    border: 0; border-radius: 999px; background: transparent; color: var(--_muted); cursor: pointer;
+}
+.exp-share-iconbtn:hover { background: var(--_tile); color: var(--_fg); }
+.exp-share-back { margin-inline-start: -.5rem; }
+[dir="rtl"] .exp-share-flip, .exp-share-dialog:dir(rtl) .exp-share-flip { transform: scaleX(-1); }
+
+.exp-share-icon { inline-size: 1.25rem; block-size: 1.25rem; fill: currentColor; flex: none; }
+
+.exp-share-searchrow { position: relative; margin-inline: 1rem; margin-block-end: .5rem; }
+.exp-share-search-icon { position: absolute; inset-inline-start: .65rem; inset-block-start: 50%; translate: 0 -50%; inline-size: 1rem; block-size: 1rem; color: var(--_muted); pointer-events: none; }
+.exp-share-dialog .exp-share-search, .exp-share-dialog .exp-share-input {
+    inline-size: 100%; block-size: 2.4rem; padding-inline: 2.1rem .75rem;
+    border: 1px solid var(--_line); border-radius: var(--_radius-sm);
+    background: var(--_tile); color: var(--_fg); font: inherit;
+}
+.exp-share-dialog .exp-share-input { padding-inline: .75rem; }
+.exp-share-input[aria-invalid="true"] { border-color: var(--_danger); }
+.exp-share-search::placeholder, .exp-share-input::placeholder { color: var(--_muted); opacity: 1; }
+
+.exp-share-body { container-type: inline-size; overflow-y: auto; overscroll-behavior: contain; padding-inline: 1rem; padding-block: .25rem 1rem; }
+
+.exp-share-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .375rem;
+    margin: 0; padding: 0; list-style: none;
+}
+.exp-share-grid > li { display: flex; }
+.exp-share-grid > li[hidden] { display: none; }
+@container (max-width: 22rem) {
+    .exp-share-grid { grid-template-columns: repeat(4, 1fr); gap: .25rem; }
+    .exp-share-tile { padding-inline: .125rem; }
+    .exp-share-tile-label { font-size: .6875rem; }
+}
+
+.exp-share-tile {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .375rem;
+    inline-size: 100%; min-block-size: 4.75rem; padding: .625rem .25rem .5rem;
+    border: 1px solid transparent; border-radius: var(--_radius-sm);
+    background: transparent; color: var(--_fg); font: inherit; text-align: center; text-decoration: none; cursor: pointer;
+    transition: background-color var(--_speed), transform var(--_speed), border-color var(--_speed);
+    -webkit-tap-highlight-color: transparent;
+}
+.exp-share-tile-icon {
+    position: relative; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem;
+    border-radius: 999px; background: var(--_tile); color: var(--_fg);
+    transition: color var(--_speed), background-color var(--_speed);
+}
+.exp-share-tile-icon > svg { grid-area: 1 / 1; transition: opacity var(--_speed), transform var(--_speed); }
+.exp-share-tile-check { opacity: 0; transform: scale(.6); color: var(--_ok); }
+.exp-share-tile-label { font-size: .75rem; line-height: 1.25; color: var(--_muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.exp-share-tile:hover { background: var(--_tile-hover); }
+.exp-share-tile:hover .exp-share-tile-icon, .exp-share-tile:focus-visible .exp-share-tile-icon { color: var(--_brand, var(--_accent)); background: var(--_bg); box-shadow: 0 0 0 1px var(--_line); }
+.exp-share-tile:hover .exp-share-tile-label, .exp-share-tile:focus-visible .exp-share-tile-label { color: var(--_fg); }
+.exp-share-tile:active { transform: scale(.97); }
+.exp-share-tile.is-done .exp-share-tile-icon > svg:first-child { opacity: 0; transform: scale(.6); }
+.exp-share-tile.is-done .exp-share-tile-check { opacity: 1; transform: none; }
+
+.exp-share-dialog :focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+.exp-share-dialog .exp-share-search:focus, .exp-share-dialog .exp-share-input:focus { outline: 2px solid var(--_focus); outline-offset: 0; border-color: var(--_focus); }
+
+.exp-share-empty, .exp-share-note { margin: .25rem 0 .75rem; color: var(--_muted); font-size: .875rem; }
+.exp-share-empty { margin-inline: 1rem; }
+
+.exp-share-panel { display: flex; flex-direction: column; gap: .75rem; padding-block-start: .5rem; }
+.exp-share-form { display: flex; flex-direction: column; gap: .5rem; }
+.exp-share-label { font-size: .875rem; font-weight: 600; }
+.exp-share-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.exp-share-primary, .exp-share-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-block-size: 2.4rem; padding-inline: 1rem;
+    border-radius: var(--_radius-sm); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: filter var(--_speed), transform var(--_speed);
+}
+.exp-share-primary { border: 1px solid var(--_accent); background: var(--_accent); color: var(--_on-accent); }
+.exp-share-primary .exp-share-icon { inline-size: 1rem; block-size: 1rem; }
+.exp-share-primary.exp-share-danger { border-color: var(--_danger); background: var(--_danger); }
+.exp-share-secondary { border: 1px solid var(--_line); background: transparent; color: var(--_fg); }
+.exp-share-primary:hover { filter: brightness(1.08); }
+.exp-share-primary:active, .exp-share-secondary:active { transform: scale(.98); }
+.exp-share-primary:disabled, .exp-share-secondary:disabled { opacity: .55; cursor: progress; }
+
+.exp-share-warn { margin: 0; padding: .625rem .75rem; border-inline-start: 3px solid var(--_danger); border-radius: var(--_radius-sm); background: var(--_tile); font-size: .875rem; }
+.exp-share-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.exp-share-choice { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .75rem; border: 1px solid var(--_line); border-radius: 999px; cursor: pointer; font-size: .875rem; }
+.exp-share-choice:has(input:checked) { border-color: var(--_accent); box-shadow: inset 0 0 0 1px var(--_accent); }
+.exp-share-choice input { accent-color: var(--_accent); margin: 0; }
+.exp-share-status { display: flex; flex-direction: column; gap: .375rem; font-size: .875rem; }
+.exp-share-status:empty { display: none; }
+.exp-share-status p { margin: 0; }
+.exp-share-ok { color: var(--_ok); font-weight: 600; }
+.exp-share-error { color: var(--_danger); font-weight: 600; }
+.exp-share-url { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8125rem; color: var(--_muted); overflow-wrap: anywhere; }
+.exp-share-link, .exp-share-remove { color: var(--_accent); }
+.exp-share-text { inline-size: 100%; border: 1px solid var(--_line); border-radius: var(--_radius-sm); background: var(--_tile); color: var(--_fg); font: .8125rem/1.4 ui-monospace, monospace; }
+
+.exp-share-qr { align-self: center; inline-size: min(15rem, 70vw); aspect-ratio: 1; padding: .5rem; border-radius: var(--_radius-sm); background: #ffffff; }
+.exp-share-qr svg { display: block; inline-size: 100%; block-size: 100%; }
+.exp-share-qr-bg { fill: #ffffff; }
+.exp-share-qr-fg { fill: #000000; }
+.exp-share-panel .exp-share-note, .exp-share-panel .exp-share-url { text-align: center; }
+
+.exp-share-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the toast: a popover in the top layer, above the dialog */
+.exp-share-toast {
+    position: fixed; inset: auto auto 1.25rem 50%; translate: -50% 0; margin: 0;
+    display: none; align-items: center; gap: .5rem; padding: .55rem .9rem;
+    border: 0; border-radius: 999px; background: var(--_fg); color: var(--_bg);
+    font-family: var(--_font); font-size: .875rem; font-weight: 600; box-shadow: var(--_shadow);
+    opacity: 0; transform: translateY(6px);
+    transition: opacity var(--_speed), transform var(--_speed);
+}
+.exp-share-toast.is-on { display: inline-flex; opacity: 1; transform: none; }
+.exp-share-toast:popover-open { display: inline-flex; }
+@starting-style { .exp-share-toast.is-on { opacity: 0; transform: translateY(6px); } }
+.exp-share-toast-icon { inline-size: 1rem; block-size: 1rem; fill: var(--_ok); }
+.exp-share-toast.is-error .exp-share-toast-icon { fill: var(--_danger); }
+
+/* narrow screens: a bottom sheet */
+@media (max-width: 36rem) {
+    .exp-share-dialog {
+        inline-size: var(--exp-share-vw, 100%); max-inline-size: var(--exp-share-vw, 100%);
+        max-block-size: calc(var(--exp-share-vh, 100dvh) * .85);
+        /* pinned to the bottom of the visible part of the page (the loader's visual viewport values) */
+        left: var(--exp-share-vx, 0); right: auto; top: var(--exp-share-vb, 100dvh); bottom: auto; translate: 0 -100%;
+        margin: 0;
+        border-end-start-radius: 0; border-end-end-radius: 0; border-block-end: 0;
+        padding-block-end: env(safe-area-inset-bottom, 0);
+    }
+    .exp-share-head::before {
+        content: ""; position: absolute; inset-block-start: .375rem; inset-inline-start: 50%; translate: -50% 0;
+        inline-size: 2.25rem; block-size: .25rem; border-radius: 999px; background: var(--_line);
+    }
+    .exp-share-head { position: relative; padding-block-start: 1rem; }
+    .exp-share-iconbtn { inline-size: 2.75rem; block-size: 2.75rem; }
+    .exp-share-dialog .exp-share-search, .exp-share-dialog .exp-share-input, .exp-share-primary, .exp-share-secondary { min-block-size: 2.75rem; }
+    @starting-style { .exp-share-dialog[open] { transform: translateY(24px); } }
+    .exp-share-dialog.is-closing { transform: translateY(24px); }
+    .exp-share-toast { inset-block-end: calc(1rem + env(safe-area-inset-bottom, 0)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .exp-share-dialog, .exp-share-dialog::backdrop, .exp-share-tile, .exp-share-tile-icon, .exp-share-tile-icon > svg,
+    .exp-share-toast, .exp-share-primary, .exp-share-secondary { transition: none; }
+    .exp-share-tile:active, .exp-share-primary:active, .exp-share-secondary:active { transform: none; }
+}
+
+@media (forced-colors: active) {
+    .exp-share-tile, .exp-share-dialog { border: 1px solid CanvasText; }
+    .exp-share-tile-icon { forced-color-adjust: auto; }
+}

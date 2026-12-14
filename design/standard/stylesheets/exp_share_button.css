@@ -1,0 +1,14 @@
+/* exp_share: the Share button only (loaded with the page; the pop-up's styles come with it, on demand).
+   Fixed height, so the button never shifts the layout. Theming: doc/THEMING.md. */
+.exp-share-btn {
+    display: inline-flex; align-items: center; gap: .45em; block-size: 2rem; padding-inline: .7em;
+    border: 1px solid var(--exp-share-btn-border, currentColor); border-radius: var(--exp-share-btn-radius, 999px);
+    background: var(--exp-share-btn-bg, transparent); color: var(--exp-share-btn-fg, inherit);
+    font: inherit; font-size: .875rem; line-height: 1; cursor: pointer; white-space: nowrap;
+    transition: background-color .12s, border-color .12s, color .12s;
+}
+.exp-share-btn:hover { background: var(--exp-share-btn-hover-bg, rgba(127, 127, 127, .12)); }
+.exp-share-btn:focus-visible { outline: 2px solid var(--exp-share-focus, Highlight); outline-offset: 2px; }
+.exp-share-btn[aria-busy="true"] { cursor: progress; }
+.exp-share-btn-icon { inline-size: 1em; block-size: 1em; fill: currentColor; stroke: none; flex: none; }
+.exp-share-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

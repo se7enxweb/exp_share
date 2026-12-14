@@ -1,0 +1,6 @@
+rules/.request-shield/
+/vendor/
+tests/.tmp-*/
+tests/js/qr.mjs
+tests/js/node_modules/
+tests/js/package-lock.json

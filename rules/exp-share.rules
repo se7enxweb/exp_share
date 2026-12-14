@@ -1,0 +1,20 @@
+# exp_share: the pastebin endpoint for request-shield (https://github.com/se7enxweb/exp_request_shield).
+#
+# Copy this file next to your main rule file (settings/request-shield/) and include it there, after
+# "include exponential.rules":
+#
+#     include     exp-share.rules
+#
+# exp_share/paste is POST only; exp_share/config and exp_share/token are GET. All three answer JSON to scripts, so
+# they never get the browser check (a client past its budget gets 429 with Retry-After). With EXP-SHARE-BUDGET in
+# the active rules, exp_share leaves the per-visitor count to the shield ([PastebinSettings]
+# UseRequestShieldBudget=auto) and keeps only its site-wide count.
+
+[EXP-SHARE-POST]    allow POST **/exp_share/paste                       # the pastebin endpoint posts; nothing else of exp_share does
+[EXP-SHARE-API]     api-path **/exp_share/**                            # JSON for scripts: a check comes as JSON, never as a page
+[EXP-SHARE-NOCHECK] challenge-exempt **/exp_share/**                    # no browser check: the pop-up's script could not show it
+[EXP-SHARE-BUDGET]  limit sharepastes 5/hour at **/exp_share/paste      # five pastes an hour per visitor, then 429
+expect POST /exp_share/paste                                    answered
+expect POST /en/exp_share/paste  times 5                        answered
+expect POST /en/exp_share/paste  times 6                        429
+expect GET  /exp_share/config  times 40                         answered
